@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focused Habit Progress Monitoring System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0f14;
+    --paper: #f5f2eb;
+    --accent: #ff5733;
+    --accent2: #ffd84d;
+    --muted: #6b6b6b;
+    --card: #ffffff;
+    --green: #2cc26a;
+    --blue: #3b6bff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(245,242,235,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.1rem;
+    letter-spacing: -0.03em;
+  }
+  .logo span { color: var(--accent); }
+
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul li a {
+    text-decoration: none; color: var(--ink);
+    font-size: 0.9rem; font-weight: 500;
+    transition: color 0.2s;
+  }
+  nav ul li a:hover { color: var(--accent); }
+
+  .nav-cta {
+    background: var(--ink); color: var(--paper) !important;
+    padding: 0.5rem 1.2rem; border-radius: 100px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--accent) !important; color: #fff !important; }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 3rem 4rem;
+    gap: 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(255,87,51,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 10% 80%, rgba(59,107,255,0.10) 0%, transparent 60%);
+  }
+
+  .hero-grid-lines {
+    position: absolute; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-left { position: relative; z-index: 1; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--ink); color: var(--paper);
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 0.4rem 1rem;
+    border-radius: 100px; margin-bottom: 2rem;
+    animation: slideDown 0.6s ease both;
+  }
+  .hero-badge .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 6vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    animation: slideDown 0.7s ease 0.1s both;
+  }
+  h1 .accent { color: var(--accent); }
+  h1 .underline { 
+    text-decoration: underline; 
+    text-decoration-color: var(--accent2);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 6px;
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    font-size: 1.05rem; font-weight: 300; color: var(--muted);
+    max-width: 420px; line-height: 1.7;
+    animation: slideDown 0.7s ease 0.2s both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1rem; margin-top: 2.5rem;
+    animation: slideDown 0.7s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: var(--accent); color: #fff;
+    border: none; padding: 0.85rem 2rem;
+    border-radius: 100px; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 24px rgba(255,87,51,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(255,87,51,0.45); }
+
+  .btn-secondary {
+    background: transparent; color: var(--ink);
+    border: 1.5px solid var(--ink); padding: 0.85rem 2rem;
+    border-radius: 100px; font-size: 0.95rem; font-weight: 500;
+    cursor: pointer; text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-secondary:hover { background: var(--ink); color: var(--paper); }
+
+  /* ─── HERO DASHBOARD MOCKUP ─── */
+  .hero-right {
+    position: relative; z-index: 1;
+    animation: slideLeft 0.8s ease 0.2s both;
+  }
+
+  .dashboard-mockup {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.15), 0 2px 4px rgba(0,0,0,0.06);
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+
+  .mockup-bar {
+    background: var(--ink); color: var(--paper);
+    padding: 0.8rem 1.2rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 600;
+  }
+  .mockup-bar .dots { display: flex; gap: 0.35rem; }
+  .mockup-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d1 { background: #ff5f57; }
+  .d2 { background: #febc2e; }
+  .d3 { background: #28c840; }
+  .mockup-title { margin-left: auto; margin-right: auto; }
+
+  .mockup-body { padding: 1.2rem; }
+
+  .habit-list { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.2rem; }
+
+  .habit-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.7rem 0.9rem; background: var(--paper);
+    border-radius: 10px;
+  }
+
+  .habit-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+  }
+
+  .habit-info { flex: 1; }
+  .habit-name { font-size: 0.8rem; font-weight: 500; }
+  .habit-streak { font-size: 0.7rem; color: var(--muted); }
+
+  .habit-bar-wrap { width: 80px; }
+  .habit-bar-bg { height: 5px; background: #e5e5e5; border-radius: 99px; overflow: hidden; }
+  .habit-bar-fill { height: 100%; border-radius: 99px; transition: width 1.5s ease; }
+
+  .habit-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; flex-shrink: 0;
+  }
+
+  .mini-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+  .mini-stat {
+    background: var(--paper); border-radius: 10px;
+    padding: 0.7rem; text-align: center;
+  }
+  .mini-stat .val {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.3rem; display: block;
+  }
+  .mini-stat .lbl { font-size: 0.65rem; color: var(--muted); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideLeft {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section { padding: 6rem 3rem; }
+
+  .section-label {
+    display: inline-block;
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -0.03em; line-height: 1.1;
+  }
+
+  /* ─── ABOUT ─── */
+  #about {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: start;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  .about-left .section-label { color: var(--accent2); }
+  .about-left h2 { color: var(--paper); margin-bottom: 1.5rem; }
+  .about-left p {
+    font-size: 1rem; line-height: 1.8; font-weight: 300;
+    color: rgba(245,242,235,0.75); margin-bottom: 1.5rem;
+  }
+
+  .about-right { padding-top: 1rem; }
+  .feature-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px; padding: 1.2rem 1.4rem;
+    margin-bottom: 1rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: background 0.2s, transform 0.2s;
+    opacity: 0;
+  }
+  .feature-card:hover { background: rgba(255,255,255,0.09); transform: translateX(4px); }
+  .feature-card.visible { animation: fadeUp 0.5s ease forwards; }
+
+  .feature-card .icon-wrap {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: rgba(255,87,51,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; flex-shrink: 0;
+  }
+  .feature-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--paper); margin-bottom: 0.3rem;
+  }
+  .feature-card p { font-size: 0.83rem; color: rgba(245,242,235,0.6); line-height: 1.5; font-weight: 300; }
+
+  /* ─── ABSTRACT ─── */
+  #abstract { background: var(--paper); }
+
+  .abstract-inner { max-width: 1100px; margin: 0 auto; }
+  .abstract-inner .section-label { color: var(--accent); }
+  .abstract-inner h2 { margin-bottom: 3rem; }
+
+  .abstract-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 4rem; align-items: start;
+  }
+
+  .abstract-text p {
+    font-size: 1rem; line-height: 1.85; color: #333;
+    margin-bottom: 1.2rem; font-weight: 300;
+  }
+
+  .outcomes { display: flex; flex-direction: column; gap: 1.2rem; }
+
+  .outcome-card {
+    background: var(--card);
+    border-radius: 16px; padding: 1.5rem;
+    border: 1px solid rgba(0,0,0,0.07);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    display: flex; align-items: center; gap: 1.2rem;
+    opacity: 0;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .outcome-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.10); }
+  .outcome-card.visible { animation: fadeUp 0.5s ease forwards; }
+
+  .outcome-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .oc1 .outcome-icon { background: rgba(44,194,106,0.12); }
+  .oc2 .outcome-icon { background: rgba(59,107,255,0.12); }
+  .oc3 .outcome-icon { background: rgba(255,87,51,0.12); }
+
+  .outcome-card h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 0.25rem;
+  }
+  .outcome-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* ─── FEATURES INTERACTIVE ─── */
+  #features { background: #0d0f14; color: var(--paper); }
+
+  .features-header { max-width: 700px; margin: 0 auto 3rem; text-align: center; }
+  .features-header .section-label { color: var(--accent2); }
+  .features-header h2 { color: var(--paper); margin-bottom: 1rem; }
+  .features-header p { color: rgba(245,242,235,0.6); font-weight: 300; line-height: 1.7; }
+
+  .features-tabs {
+    display: flex; justify-content: center; gap: 0.5rem;
+    margin-bottom: 3rem; flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(245,242,235,0.6);
+    padding: 0.6rem 1.3rem; border-radius: 100px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: var(--accent); color: #fff;
+    border-color: var(--accent);
+  }
+
+  .tab-content { display: none; max-width: 900px; margin: 0 auto; }
+  .tab-content.active { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+
+  .tab-visual {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 18px; padding: 2rem;
+    min-height: 260px; display: flex; flex-direction: column;
+    justify-content: center; gap: 1rem;
+  }
+
+  .tab-desc h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1.5rem; color: var(--paper); margin-bottom: 1rem;
+  }
+  .tab-desc p { color: rgba(245,242,235,0.65); font-weight: 300; line-height: 1.7; margin-bottom: 1.2rem; font-size: 0.95rem; }
+  .tab-desc ul { list-style: none; }
+  .tab-desc ul li {
+    padding: 0.4rem 0;
+    font-size: 0.88rem; color: rgba(245,242,235,0.7);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .tab-desc ul li::before {
+    content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ─── TRACKER DEMO ─── */
+  #demo { background: var(--paper); }
+  .demo-inner { max-width: 900px; margin: 0 auto; }
+  .demo-inner .section-label { color: var(--accent); }
+  .demo-inner h2 { margin-bottom: 0.5rem; }
+  .demo-inner > p { color: var(--muted); font-weight: 300; margin-bottom: 2.5rem; }
+
+  .tracker-app {
+    background: var(--card);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.10);
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+
+  .tracker-header {
+    background: var(--ink); color: var(--paper);
+    padding: 1.2rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tracker-header h3 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+  }
+  .tracker-header span { font-size: 0.8rem; color: rgba(245,242,235,0.5); }
+
+  .tracker-body { padding: 1.5rem; }
+
+  .add-habit-row {
+    display: flex; gap: 0.7rem; margin-bottom: 1.5rem;
+  }
+
+  .add-habit-row input {
+    flex: 1; padding: 0.7rem 1rem; border: 1.5px solid #e5e5e5;
+    border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .add-habit-row input:focus { border-color: var(--accent); }
+
+  .add-btn {
+    background: var(--accent); color: #fff; border: none;
+    padding: 0.7rem 1.3rem; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .add-btn:hover { background: #e03e1f; }
+
+  #habit-items { display: flex; flex-direction: column; gap: 0.6rem; min-height: 100px; }
+
+  .habit-row {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.8rem 1rem; background: var(--paper);
+    border-radius: 12px; transition: transform 0.15s;
+    animation: fadeUp 0.3s ease;
+  }
+  .habit-row:hover { transform: translateX(3px); }
+
+  .habit-row .emoji { font-size: 1.2rem; flex-shrink: 0; }
+  .habit-row .hname { flex: 1; font-size: 0.9rem; font-weight: 500; }
+  .habit-row .streak-pill {
+    background: rgba(44,194,106,0.15); color: #1a8c4b;
+    font-size: 0.72rem; font-weight: 600; padding: 0.25rem 0.6rem;
+    border-radius: 100px;
+  }
+  .habit-row .check-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd;
+    background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; transition: all 0.2s; flex-shrink: 0;
+  }
+  .habit-row .check-btn.done { background: var(--green); border-color: var(--green); color: #fff; }
+  .habit-row .del-btn {
+    background: none; border: none; color: #ccc; cursor: pointer;
+    font-size: 0.9rem; transition: color 0.2s; flex-shrink: 0;
+  }
+  .habit-row .del-btn:hover { color: var(--accent); }
+
+  .tracker-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #f0f0f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tracker-footer span { font-size: 0.8rem; color: var(--muted); }
+  .progress-summary {
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .progress-pill {
+    background: var(--ink); color: var(--paper);
+    font-size: 0.75rem; font-weight: 600;
+    padding: 0.3rem 0.8rem; border-radius: 100px;
+  }
+
+  /* ─── STATS ─── */
+  #stats { background: var(--accent); color: #fff; }
+
+  .stats-inner { max-width: 1000px; margin: 0 auto; text-align: center; }
+  .stats-inner h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.8rem, 3vw, 2.5rem); color: #fff; margin-bottom: 3rem;
+  }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+
+  .stat-box {
+    background: rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 2rem 1rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    opacity: 0;
+  }
+  .stat-box.visible { animation: fadeUp 0.5s ease forwards; }
+
+  .stat-box .number {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem; font-weight: 800; display: block;
+    line-height: 1; margin-bottom: 0.5rem;
+  }
+  .stat-box .label { font-size: 0.85rem; opacity: 0.85; font-weight: 400; }
+
+  /* ─── CREDIT ─── */
+  footer {
+    background: var(--ink); color: rgba(245,242,235,0.5);
+    text-align: center; padding: 2rem;
+    font-size: 0.82rem; font-weight: 300;
+  }
+  footer strong { color: var(--paper); }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── CHART ─── */
+  .chart-bars {
+    display: flex; align-items: flex-end;
+    gap: 8px; height: 100px; padding: 0.5rem 0;
+  }
+  .chart-bar {
+    flex: 1; border-radius: 6px 6px 0 0;
+    transition: height 0.8s ease;
+    position: relative;
+  }
+  .chart-bar span {
+    position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+    font-size: 0.6rem; color: rgba(245,242,235,0.5);
+    white-space: nowrap;
+  }
+
+  .ring-wrap { display: flex; justify-content: center; }
+  .ring-svg { transform: rotate(-90deg); }
+  .ring-track { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 10; }
+  .ring-fill {
+    fill: none; stroke: var(--green); stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 220; stroke-dashoffset: 220;
+    transition: stroke-dashoffset 1.2s ease;
+  }
+  .ring-label {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem;
+    fill: var(--paper); dominant-baseline: middle; text-anchor: middle;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { display: none; }
+    #hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; }
+    .hero-right { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .abstract-grid, .tab-content.active { grid-template-columns: 1fr; gap: 2rem; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">HABIT<span>OS</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#abstract">Abstract</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#demo">Try Demo</a></li>
+    <li><a href="#demo" class="nav-cta">Get Started</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-left">
+    <div class="hero-badge"><span class="dot"></span> Live Progress Tracking</div>
+    <h1>Focused<br><span class="accent">Habit</span><br><span class="underline">Monitoring</span></h1>
+    <p class="hero-sub">An intelligent system designed to help you track, monitor, and improve your daily habits through real-time insights and psychology-backed analytics.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-primary">Start Tracking →</a>
+      <a href="#about" class="btn-secondary">Learn More</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="dashboard-mockup">
+      <div class="mockup-bar">
+        <div class="dots">
+          <div class="dot d1"></div>
+          <div class="dot d2"></div>
+          <div class="dot d3"></div>
+        </div>
+        <span class="mockup-title">Habit Dashboard</span>
+      </div>
+      <div class="mockup-body">
+        <div class="habit-list">
+          <div class="habit-item">
+            <div class="habit-icon" style="background:#fff7ed">🏃</div>
+            <div class="habit-info">
+              <div class="habit-name">Morning Run</div>
+              <div class="habit-streak">🔥 14-day streak</div>
+            </div>
+            <div class="habit-bar-wrap">
+              <div class="habit-bar-bg"><div class="habit-bar-fill" style="width:85%;background:var(--green)"></div></div>
+            </div>
+            <div class="habit-check" style="background:#dcfce7;color:#16a34a">✓</div>
+          </div>
+          <div class="habit-item">
+            <div class="habit-icon" style="background:#eff6ff">📖</div>
+            <div class="habit-info">
+              <div class="habit-name">Read 30 mins</div>
+              <div class="habit-streak">🔥 7-day streak</div>
+            </div>
+            <div class="habit-bar-wrap">
+              <div class="habit-bar-bg"><div class="habit-bar-fill" style="width:60%;background:var(--blue)"></div></div>
+            </div>
+            <div class="habit-check" style="background:#dbeafe;color:#1d4ed8">✓</div>
+          </div>
+          <div class="habit-item">
+            <div class="habit-icon" style="background:#fff7ed">💧</div>
+            <div class="habit-info">
+              <div class="habit-name">Drink Water</div>
+              <div class="habit-streak">🔥 21-day streak</div>
+            </div>
+            <div class="habit-bar-wrap">
+              <div class="habit-bar-bg"><div class="habit-bar-fill" style="width:92%;background:var(--accent)"></div></div>
+            </div>
+            <div class="habit-check" style="background:#fee2e2;color:#dc2626">✓</div>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><span class="val" style="color:var(--green)">87%</span><span class="lbl">Completion</span></div>
+          <div class="mini-stat"><span class="val" style="color:var(--accent)">21d</span><span class="lbl">Best Streak</span></div>
+          <div class="mini-stat"><span class="val" style="color:var(--blue)">3/3</span><span class="lbl">Today</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-left">
+      <div class="section-label">About the Project</div>
+      <h2>What is HabitOS?</h2>
+      <p>The Focused Habit Progress Monitoring System is an intelligent application designed to help individuals track, monitor, and improve their daily habits.</p>
+      <p>It provides real-time insights, progress analytics, and personalized recommendations to ensure consistent habit formation and behavioral change.</p>
+    </div>
+    <div class="about-right">
+      <div class="feature-card" style="animation-delay:0.1s">
+        <div class="icon-wrap">📊</div>
+        <div>
+          <h3>Habit Tracking Dashboard</h3>
+          <p>A centralized view of all your habits, streaks, and daily completion status in one clean interface.</p>
+        </div>
+      </div>
+      <div class="feature-card" style="animation-delay:0.2s">
+        <div class="icon-wrap">📈</div>
+        <div>
+          <h3>Progress Analytics & Visualizations</h3>
+          <p>Beautiful charts and trends that make it easy to understand your behavioral patterns over time.</p>
+        </div>
+      </div>
+      <div class="feature-card" style="animation-delay:0.3s">
+        <div class="icon-wrap">🔔</div>
+        <div>
+          <h3>Reminder & Notification System</h3>
+          <p>Smart reminders that nudge you at the right time to maintain consistency and momentum.</p>
+        </div>
+      </div>
+      <div class="feature-card" style="animation-delay:0.4s">
+        <div class="icon-wrap">🎯</div>
+        <div>
+          <h3>Goal Setting & Milestones</h3>
+          <p>Set meaningful goals, break them into milestones, and celebrate every achievement along the way.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABSTRACT -->
+<section id="abstract">
+  <div class="abstract-inner">
+    <div class="section-label">Abstract</div>
+    <h2>Why Habit Monitoring Matters</h2>
+    <div class="abstract-grid">
+      <div class="abstract-text">
+        <p>In today's fast-paced world, maintaining consistency in personal development activities is a significant challenge. The Focused Habit Progress Monitoring System addresses this need by providing a comprehensive platform for habit tracking and behavioral analysis.</p>
+        <p>This system leverages data-driven insights to help users understand their habit patterns, identify obstacles, and optimize their routines for better outcomes.</p>
+        <p>By combining psychology-backed techniques with modern technology, it creates an engaging and effective environment for sustainable habit formation that lasts a lifetime.</p>
+      </div>
+      <div class="outcomes">
+        <div class="outcome-card oc1">
+          <div class="outcome-icon">⚡</div>
+          <div>
+            <h3>Increased Productivity</h3>
+            <p>Build momentum with small consistent wins that compound into extraordinary results.</p>
+          </div>
+        </div>
+        <div class="outcome-card oc2">
+          <div class="outcome-icon">🧠</div>
+          <div>
+            <h3>Better Self-Discipline</h3>
+            <p>Develop resilience and willpower through structured habit reinforcement techniques.</p>
+          </div>
+        </div>
+        <div class="outcome-card oc3">
+          <div class="outcome-icon">🏆</div>
+          <div>
+            <h3>Goal Achievement</h3>
+            <p>Turn ambitious goals into reality with a systematic, measurable approach to daily actions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES TABS -->
+<section id="features">
+  <div class="features-header reveal">
+    <div class="section-label">Core Features</div>
+    <h2>Everything You Need to Build Better Habits</h2>
+    <p>A complete suite of tools designed around behavioral science to help you stay focused, motivated, and on track.</p>
+  </div>
+  <div class="features-tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('analytics')">Analytics</button>
+    <button class="tab-btn" onclick="switchTab('reminders')">Reminders</button>
+    <button class="tab-btn" onclick="switchTab('goals')">Goals</button>
+  </div>
+
+  <!-- Dashboard Tab -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="tab-visual">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--paper);margin-bottom:1rem;font-size:0.9rem;">TODAY'S HABITS</div>
+      <div style="display:flex;flex-direction:column;gap:0.6rem">
+        <div style="display:flex;align-items:center;gap:0.8rem;background:rgba(255,255,255,0.06);padding:0.7rem 0.9rem;border-radius:10px">
+          <span>🏃</span>
+          <span style="flex:1;font-size:0.85rem;color:rgba(245,242,235,0.9)">Morning Run</span>
+          <div style="width:70px;height:5px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden"><div style="width:90%;height:100%;background:var(--green);border-radius:99px"></div></div>
+          <span style="font-size:0.7rem;color:var(--green);font-weight:600">90%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.8rem;background:rgba(255,255,255,0.06);padding:0.7rem 0.9rem;border-radius:10px">
+          <span>📖</span>
+          <span style="flex:1;font-size:0.85rem;color:rgba(245,242,235,0.9)">Read 30 min</span>
+          <div style="width:70px;height:5px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden"><div style="width:65%;height:100%;background:var(--blue);border-radius:99px"></div></div>
+          <span style="font-size:0.7rem;color:var(--blue);font-weight:600">65%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.8rem;background:rgba(255,255,255,0.06);padding:0.7rem 0.9rem;border-radius:10px">
+          <span>🧘</span>
+          <span style="flex:1;font-size:0.85rem;color:rgba(245,242,235,0.9)">Meditation</span>
+          <div style="width:70px;height:5px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden"><div style="width:100%;height:100%;background:var(--accent2);border-radius:99px"></div></div>
+          <span style="font-size:0.7rem;color:var(--accent2);font-weight:600">Done ✓</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-desc">
+      <h3>Habit Tracking Dashboard</h3>
+      <p>Get a bird's eye view of all your daily habits, progress, and streaks in a single, beautiful dashboard that motivates you to keep going.</p>
+      <ul>
+        <li>Real-time completion tracking</li>
+        <li>Visual streak counters</li>
+        <li>Daily progress percentage</li>
+        <li>Color-coded habit categories</li>
+        <li>Quick one-tap check-in</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Analytics Tab -->
+  <div class="tab-content" id="tab-analytics">
+    <div class="tab-visual">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--paper);margin-bottom:0.5rem;font-size:0.9rem;">WEEKLY PROGRESS</div>
+      <div class="chart-bars" id="chart-bars">
+        <div class="chart-bar" style="height:60%;background:linear-gradient(to top,var(--accent),rgba(255,87,51,0.5))"><span>Mon</span></div>
+        <div class="chart-bar" style="height:80%;background:linear-gradient(to top,var(--accent),rgba(255,87,51,0.5))"><span>Tue</span></div>
+        <div class="chart-bar" style="height:45%;background:linear-gradient(to top,var(--accent),rgba(255,87,51,0.5))"><span>Wed</span></div>
+        <div class="chart-bar" style="height:90%;background:linear-gradient(to top,var(--accent),rgba(255,87,51,0.5))"><span>Thu</span></div>
+        <div class="chart-bar" style="height:70%;background:linear-gradient(to top,var(--accent),rgba(255,87,51,0.5))"><span>Fri</span></div>
+        <div class="chart-bar" style="height:95%;background:linear-gradient(to top,var(--green),rgba(44,194,106,0.5))"><span>Sat</span></div>
+        <div class="chart-bar" style="height:85%;background:linear-gradient(to top,var(--blue),rgba(59,107,255,0.5))"><span>Sun</span></div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="ring-wrap">
+        <svg width="100" height="100" class="ring-svg">
+          <circle class="ring-track" cx="50" cy="50" r="35"/>
+          <circle class="ring-fill" id="ring" cx="50" cy="50" r="35"/>
+          <text class="ring-label" x="50" y="50" transform="rotate(90,50,50)">78%</text>
+        </svg>
+        <div style="display:flex;flex-direction:column;justify-content:center;padding-left:1rem">
+          <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--paper);font-size:0.85rem">Overall Rate</div>
+          <div style="font-size:0.7rem;color:rgba(245,242,235,0.5)">This month</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-desc">
+      <h3>Progress Analytics</h3>
+      <p>Deep-dive into your habit data with beautiful visualizations that reveal patterns, trends, and opportunities for improvement.</p>
+      <ul>
+        <li>Weekly & monthly trend charts</li>
+        <li>Completion rate ring charts</li>
+        <li>Best performance days</li>
+        <li>Habit correlation analysis</li>
+        <li>Personalized insights</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Reminders Tab -->
+  <div class="tab-content" id="tab-reminders">
+    <div class="tab-visual" style="gap:0.8rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--paper);margin-bottom:0.3rem;font-size:0.9rem;">REMINDERS</div>
+      <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:0.9rem;display:flex;align-items:center;gap:0.8rem;border-left:3px solid var(--green)">
+        <span style="font-size:1.3rem">🌅</span>
+        <div><div style="color:var(--paper);font-size:0.85rem;font-weight:500">Morning Run</div><div style="color:rgba(245,242,235,0.5);font-size:0.72rem">Every day at 6:30 AM</div></div>
+        <div style="margin-left:auto;background:var(--green);color:#fff;font-size:0.65rem;padding:0.2rem 0.5rem;border-radius:100px;font-weight:600">ON</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:0.9rem;display:flex;align-items:center;gap:0.8rem;border-left:3px solid var(--blue)">
+        <span style="font-size:1.3rem">📚</span>
+        <div><div style="color:var(--paper);font-size:0.85rem;font-weight:500">Reading Time</div><div style="color:rgba(245,242,235,0.5);font-size:0.72rem">Weekdays at 8:00 PM</div></div>
+        <div style="margin-left:auto;background:var(--blue);color:#fff;font-size:0.65rem;padding:0.2rem 0.5rem;border-radius:100px;font-weight:600">ON</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:0.9rem;display:flex;align-items:center;gap:0.8rem;border-left:3px solid rgba(255,255,255,0.2)">
+        <span style="font-size:1.3rem">🧘</span>
+        <div><div style="color:rgba(245,242,235,0.6);font-size:0.85rem;font-weight:500">Meditation</div><div style="color:rgba(245,242,235,0.4);font-size:0.72rem">Daily at 9:00 PM</div></div>
+        <div style="margin-left:auto;background:rgba(255,255,255,0.1);color:rgba(245,242,235,0.4);font-size:0.65rem;padding:0.2rem 0.5rem;border-radius:100px;font-weight:600">OFF</div>
+      </div>
+    </div>
+    <div class="tab-desc">
+      <h3>Smart Reminders</h3>
+      <p>Never miss a habit again. Set intelligent reminders that adapt to your schedule and keep you on track without being overwhelming.</p>
+      <ul>
+        <li>Custom time-based reminders</li>
+        <li>Smart frequency settings</li>
+        <li>Gentle motivational nudges</li>
+        <li>Do Not Disturb scheduling</li>
+        <li>Streak protection alerts</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Goals Tab -->
+  <div class="tab-content" id="tab-goals">
+    <div class="tab-visual" style="gap:0.8rem">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;color:var(--paper);margin-bottom:0.3rem;font-size:0.9rem;">GOALS & MILESTONES</div>
+      <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:1rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem">
+          <div style="color:var(--paper);font-size:0.85rem;font-weight:500">Run 100km in June</div>
+          <div style="color:var(--accent2);font-size:0.8rem;font-weight:700">67%</div>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:99px;overflow:hidden"><div style="width:67%;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px"></div></div>
+        <div style="display:flex;gap:1rem;margin-top:0.7rem">
+          <div style="font-size:0.7rem;color:rgba(245,242,235,0.5)">✅ 67km done</div>
+          <div style="font-size:0.7rem;color:rgba(245,242,235,0.5)">🎯 33km left</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem">
+        <div style="background:rgba(44,194,106,0.15);border-radius:10px;padding:0.7rem;text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--green);font-size:1.2rem">🏅</div>
+          <div style="font-size:0.65rem;color:rgba(245,242,235,0.6);margin-top:0.2rem">7 Day Streak</div>
+        </div>
+        <div style="background:rgba(59,107,255,0.15);border-radius:10px;padding:0.7rem;text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--blue);font-size:1.2rem">⭐</div>
+          <div style="font-size:0.65rem;color:rgba(245,242,235,0.6);margin-top:0.2rem">Early Bird</div>
+        </div>
+        <div style="background:rgba(255,87,51,0.15);border-radius:10px;padding:0.7rem;text-align:center">
+          <div style="font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);font-size:1.2rem">🔥</div>
+          <div style="font-size:0.65rem;color:rgba(245,242,235,0.6);margin-top:0.2rem">On Fire</div>
+        </div>
+      </div>
+    </div>
+    <div class="tab-desc">
+      <h3>Goal Setting & Achievements</h3>
+      <p>Transform big aspirations into daily actions. Set milestones, earn badges, and celebrate every step of your journey.</p>
+      <ul>
+        <li>Goal progress tracking</li>
+        <li>Achievement badge system</li>
+        <li>Milestone celebrations</li>
+        <li>Long-term habit planning</li>
+        <li>Motivational challenges</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<section id="demo">
+  <div class="demo-inner">
+    <div class="section-label reveal">Live Demo</div>
+    <h2 class="reveal">Try It Yourself</h2>
+    <p class="reveal">Add your own habits and start tracking right now. Check off each habit to see your progress update in real-time.</p>
+    <div class="tracker-app reveal">
+      <div class="tracker-header">
+        <h3>My Habits — Today</h3>
+        <span id="today-date"></span>
+      </div>
+      <div class="tracker-body">
+        <div class="add-habit-row">
+          <input type="text" id="habit-input" placeholder="Add a new habit (e.g. Morning Yoga)..." maxlength="40">
+          <button class="add-btn" onclick="addHabit()">+ Add</button>
+        </div>
+        <div id="habit-items"></div>
+      </div>
+      <div class="tracker-footer">
+        <span id="completion-text">0 of 0 completed today</span>
+        <div class="progress-summary">
+          <span id="progress-pct" class="progress-pill">0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-inner">
+    <h2>Built for Real Results</h2>
+    <div class="stats-grid">
+      <div class="stat-box">
+        <span class="number" id="counter1">0</span>
+        <span class="label">Habits Tracked Daily</span>
+      </div>
+      <div class="stat-box">
+        <span class="number" id="counter2">0%</span>
+        <span class="label">Average Completion Rate</span>
+      </div>
+      <div class="stat-box">
+        <span class="number" id="counter3">0</span>
+        <span class="label">Avg. Streak Length (days)</span>
+      </div>
+      <div class="stat-box">
+        <span class="number" id="counter4">0x</span>
+        <span class="label">Faster Goal Achievement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Focused Habit Progress Monitoring System &nbsp;·&nbsp; Presented by <strong>R. Varshith Reddy</strong> &nbsp;·&nbsp; Roll No: 2520030250</p>
+</footer>
+
+<script>
+// ─── INTERSECTION OBSERVER ───
+const revealEls = document.querySelectorAll('.reveal, .feature-card, .outcome-card, .stat-box');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+// ─── RING ANIMATION ───
+function animateRing() {
+  const ring = document.getElementById('ring');
+  if (ring) {
+    const circumference = 2 * Math.PI * 35;
+    const pct = 0.78;
+    ring.style.strokeDasharray = circumference;
+    ring.style.strokeDashoffset = circumference * (1 - pct);
+  }
+}
+const ringObs = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) animateRing();
+}, { threshold: 0.3 });
+const analyticsTab = document.getElementById('tab-analytics');
+if (analyticsTab) ringObs.observe(analyticsTab);
+
+// ─── COUNTER ANIMATION ───
+function animateCounter(el, target, suffix='') {
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.round(current) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, 25);
+}
+
+const statsObs = new IntersectionObserver((entries) => {
+  if (entries[0].isIntersecting) {
+    animateCounter(document.getElementById('counter1'), 12);
+    animateCounter(document.getElementById('counter2'), 87, '%');
+    animateCounter(document.getElementById('counter3'), 21);
+    animateCounter(document.getElementById('counter4'), 3, 'x');
+  }
+}, { threshold: 0.3 });
+statsObs.observe(document.getElementById('stats'));
+
+// ─── TABS ───
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'analytics') setTimeout(animateRing, 100);
+}
+
+// ─── TRACKER DEMO ───
+const EMOJIS = ['🏃','📖','💧','🧘','🍎','💪','🎯','✍️','😴','🎵','🌿','🏋️'];
+let habits = [
+  { id: 1, name: 'Morning Exercise', streak: 5, done: false },
+  { id: 2, name: 'Read 20 Pages', streak: 3, done: false },
+];
+let nextId = 3;
+
+function renderHabits() {
+  const container = document.getElementById('habit-items');
+  const done = habits.filter(h => h.done).length;
+  const pct = habits.length > 0 ? Math.round((done / habits.length) * 100) : 0;
+
+  document.getElementById('completion-text').textContent = `${done} of ${habits.length} completed today`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+
+  container.innerHTML = habits.map((h, i) => `
+    <div class="habit-row" id="hr-${h.id}">
+      <span class="emoji">${EMOJIS[i % EMOJIS.length]}</span>
+      <span class="hname">${h.name}</span>
+      <span class="streak-pill">🔥 ${h.streak} day${h.streak !== 1 ? 's' : ''}</span>
+      <button class="check-btn ${h.done ? 'done' : ''}" onclick="toggleHabit(${h.id})">
+        ${h.done ? '✓' : ''}
+      </button>
+      <button class="del-btn" onclick="deleteHabit(${h.id})">✕</button>
+    </div>
+  `).join('') || '<p style="text-align:center;color:var(--muted);padding:2rem;font-size:0.9rem">No habits yet. Add one above to get started!</p>';
+}
+
+function addHabit() {
+  const input = document.getElementById('habit-input');
+  const val = input.value.trim();
+  if (!val) { input.focus(); return; }
+  habits.push({ id: nextId++, name: val, streak: 0, done: false });
+  input.value = '';
+  renderHabits();
+}
+
+function toggleHabit(id) {
+  const h = habits.find(h => h.id === id);
+  if (!h) return;
+  h.done = !h.done;
+  if (h.done) h.streak++;
+  renderHabits();
+}
+
+function deleteHabit(id) {
+  habits = habits.filter(h => h.id !== id);
+  renderHabits();
+}
+
+document.getElementById('habit-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addHabit();
+});
+
+// ─── DATE ───
+const d = new Date();
+document.getElementById('today-date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+renderHabits();
+</script>
+</body>
+</html>
